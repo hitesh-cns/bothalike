@@ -19,6 +19,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f9f3ee">
 
+  {%- comment -%} Favicon: Theme settings → Branding → Favicon. Nothing is output when no image is set. {%- endcomment -%}
+  {%- if settings.favicon != blank %}
+  <link rel="icon" sizes="32x32" href="{{ settings.favicon | image_url: width: 32, height: 32, crop: 'center' }}">
+  <link rel="icon" sizes="192x192" href="{{ settings.favicon | image_url: width: 192, height: 192, crop: 'center' }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ settings.favicon | image_url: width: 180, height: 180, crop: 'center' }}">
+  {%- endif %}
+
   <!-- ========================================================
     SEO: PAGE TITLE
     Google shows up to ~60 characters in search results.

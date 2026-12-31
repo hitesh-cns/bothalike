@@ -1,5 +1,16 @@
 [
   {
+    "name": "Branding",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon",
+        "info": "Browser tab icon and phone home screen icon. Use a square image, at least 512\u00d7512px. Other shapes are cropped to a square."
+      }
+    ]
+  },
+  {
     "name": "Social Media & SEO",
     "settings": [
       {

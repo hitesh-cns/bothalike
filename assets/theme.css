@@ -9166,3 +9166,166 @@ html, body { margin-bottom: 0; padding-bottom: 0; }
     line-height: 1.3;
   }
 }
+
+/* ============================================================
+   HERO CAROUSEL + "ADAPT TO IMAGE" HEIGHT
+   ============================================================
+   Append-only. Markup: sections/hero-banner.liquid.
+   Script: assets/hero-carousel.js.
+
+   Slides use their own image class instead of .hero-bg/.hero-image,
+   so the desktop fixed-background effect never reaches the carousel.
+   --hero-room is the visible screen height available to the hero. On
+   the home page the hero starts behind the transparent header, so it
+   is the whole screen; elsewhere the header takes its share.
+   ============================================================ */
+.hero-section { --hero-room: calc(100svh - var(--sticky-bar-height, 80px)); }
+body.has-transparent-header .hero-section { --hero-room: 100svh; }
+
+/* -- Fixed heights: never taller than the visible screen -- */
+.hero-section.hero-section--small  { min-height: min(400px, var(--hero-room)); max-height: min(400px, var(--hero-room)) !important; }
+.hero-section.hero-section--medium { min-height: min(550px, var(--hero-room)); max-height: min(550px, var(--hero-room)) !important; }
+.hero-section.hero-section--large  { min-height: min(560px, var(--hero-room)); max-height: min(700px, var(--hero-room)) !important; }
+.hero-section.hero-section--full   { min-height: min(560px, var(--hero-room)); max-height: var(--hero-room) !important; }
+
+/* -- Adapt to image: height follows screen width and image proportions,
+      and grows only if the text needs more room -- */
+.hero-section.hero-section--adapt {
+  height: auto;
+  min-height: min(calc(100vw / var(--hero-ratio, 2.2222)), var(--hero-room));
+  max-height: var(--hero-room);
+}
+/* Single banner on Adapt: show the real image. The fixed background is
+   sized to the window, which would crop it. */
+.hero-section--adapt .hero-bg:not(.hero-bg--placeholder) { background-image: none; }
+.hero-section--adapt .hero-bg:not(.hero-bg--placeholder) > picture { display: inline; }
+.hero-section--adapt .hero-bg:not(.hero-bg--placeholder) .hero-image { display: block; }
+
+/* -- Slides: stacked in one grid cell -- */
+body .hero-section.hero-carousel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  padding-top: 0;
+  touch-action: pan-y;
+}
+.hero-carousel__track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.hero-slide {
+  grid-area: 1 / 1;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.hero-slide.is-active,
+.hero-slide.is-moving { visibility: visible; }
+.hero-slide.is-moving { transition: transform 700ms cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+
+.hero-slide__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-slide .hero-slide__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding-top: 24px;
+  padding-bottom: 56px;
+}
+body.has-transparent-header .hero-slide .hero-slide__content { padding-top: calc(var(--sticky-bar-height, 80px) + 16px); }
+.hero-slide .hero-slide__content--top    { align-items: flex-start; }
+.hero-slide .hero-slide__content--bottom { align-items: flex-end; }
+.hero-carousel--arrows .hero-slide .hero-slide__content { padding-left: 76px; padding-right: 76px; }
+
+.hero-slide .hero-text-block { width: 100%; min-width: 0; }
+.hero-slide .hero-heading,
+.hero-slide .hero-subheading { overflow-wrap: break-word; }
+.hero-slide .hero-subheading { margin-top: 16px; }
+.hero-slide .hero-text-block--center .hero-subheading { margin-left: auto; margin-right: auto; }
+.hero-slide .hero-text-block--right .hero-subheading  { margin-left: auto; }
+.hero-slide .hero-ctas { margin-top: 28px; }
+/* The older <=768px rule stacks hero buttons, which would hide their alignment */
+.hero-slide .hero-ctas:not(.hero-ctas--stack) { flex-direction: row; }
+
+.hero-slide__link { position: absolute; inset: 0; z-index: 3; }
+.hero-slide__link:focus-visible { outline: 3px solid var(--white); outline-offset: -6px; }
+
+/* -- Arrows and dots -- */
+.hero-carousel__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--white);
+  transform: translateY(-50%);
+  transition: background 0.2s ease;
+}
+.hero-carousel__arrow:hover { background: rgba(0, 0, 0, 0.65); }
+.hero-carousel__arrow--prev { left: 16px; }
+.hero-carousel__arrow--next { right: 16px; }
+
+.hero-carousel__dots {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  z-index: 4;
+  display: flex;
+  transform: translateX(-50%);
+}
+.hero-carousel__dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 40px;
+  padding: 0;
+}
+.hero-carousel__dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+.hero-carousel__dot.is-active::before { width: 20px; background: var(--white); }
+.hero-carousel__arrow:focus-visible,
+.hero-carousel__dot:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+
+@media (max-width: 767px) {
+  .hero-section.hero-section--adapt { min-height: min(calc(100vw / var(--hero-ratio-mobile, 0.8)), var(--hero-room)); }
+
+  /* Same phone heights as before, but capped to a short screen */
+  .hero-section.hero-section--small  { min-height: min(380px, var(--hero-room)) !important; }
+  .hero-section.hero-section--medium { min-height: min(420px, var(--hero-room)) !important; }
+  .hero-section.hero-section--large  { min-height: min(480px, var(--hero-room)) !important; }
+
+  .hero-slide .hero-slide__content,
+  .hero-carousel--arrows .hero-slide .hero-slide__content { padding-left: 20px; padding-right: 20px; }
+  .hero-slide .hero-heading { font-size: clamp(30px, 9.5vw, 44px); }
+  .hero-slide .hero-subheading { margin-top: 12px; font-size: var(--t-body); line-height: 1.5; }
+  .hero-slide .hero-ctas { gap: 10px; margin-top: 20px; }
+  .hero-slide .hero-ctas .btn { min-height: 44px; padding: 12px 18px; }
+
+  /* Arrows sit beside the dots so they never cover the text */
+  .hero-carousel__arrow { top: auto; bottom: 4px; transform: none; }
+  .hero-carousel__arrow--prev { left: 8px; }
+  .hero-carousel__arrow--next { right: 8px; }
+}

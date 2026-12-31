@@ -5,9 +5,158 @@
   Hero Banner — The large full-width image section at the top of the home page.
   Shows a background image with an overlay heading, sub-text and two CTA buttons.
   EDIT: Theme Editor → Home page → Hero Banner
+
+  TWO MODES:
+    - With "Banner" blocks: a carousel (assets/hero-carousel.js). One block
+      is shown as a static banner with no dots or arrows.
+    - With no blocks: the original single banner, built from the section
+      settings.
+  Both keep id="hero-section", which theme.js measures for the
+  transparent header.
   ============================================================
 {% endcomment %}
-<section class="hero-section hero-section--{{ section.settings.height | default: 'large' }}" id="hero-section" style="--hero-overlay: {{ section.settings.overlay_opacity | default: 40 }}%;">
+{%- comment -%}
+  "Adapt to image" takes its proportions from the first banner. The
+  fallbacks are the recommended sizes: 2000x900 and 800x1000.
+{%- endcomment -%}
+{%- liquid
+  assign hero_height = section.settings.height | default: 'large'
+  assign banner_count = section.blocks.size
+
+  if banner_count > 0
+    assign first_banner = section.blocks | first
+    assign ratio_image = first_banner.settings.image
+    assign ratio_image_mobile = first_banner.settings.image_mobile
+  else
+    assign ratio_image = section.settings.image
+    assign ratio_image_mobile = section.settings.image_mobile
+  endif
+
+  assign ratio_desktop = 2.2222
+  assign ratio_mobile = 0.8
+  if ratio_image != blank
+    assign ratio_desktop = ratio_image.aspect_ratio
+    assign ratio_mobile = ratio_image.aspect_ratio
+  endif
+  if ratio_image_mobile != blank
+    assign ratio_mobile = ratio_image_mobile.aspect_ratio
+  endif
+-%}
+{%- capture hero_ratio_vars -%}--hero-ratio: {{ ratio_desktop }}; --hero-ratio-mobile: {{ ratio_mobile }};{%- endcapture -%}
+
+{%- if banner_count > 0 -%}
+<section
+  class="hero-section hero-section--{{ hero_height }} hero-carousel{% if banner_count > 1 and section.settings.show_arrows %} hero-carousel--arrows{% endif %}"
+  id="hero-section"
+  data-hero
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-speed="{{ section.settings.autoplay_speed | default: 5 }}"
+  {% if banner_count > 1 %}role="region" aria-roledescription="carousel" aria-label="Featured banners"{% endif %}
+  style="--hero-overlay: {{ section.settings.overlay_opacity | default: 40 }}%; {{ hero_ratio_vars }}"
+>
+  {%- comment -%} Only one h1: the first banner heading on the home page. Other pages already have their own h1. {%- endcomment -%}
+  {%- assign h1_available = false -%}
+  {%- if template.name == 'index' -%}{%- assign h1_available = true -%}{%- endif -%}
+
+  <div class="hero-carousel__track">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign banner = block.settings
+        assign desktop_image = banner.image
+        assign mobile_image = banner.image_mobile
+        if desktop_image == blank
+          assign desktop_image = mobile_image
+        endif
+
+        assign banner_link = ''
+        if banner.cta_1_text == blank and banner.cta_2_text == blank
+          assign banner_link = banner.cta_1_url | default: banner.cta_2_url
+        endif
+      -%}
+      <div
+        class="hero-slide{% if forloop.first %} is-active{% endif %}"
+        {% if banner_count > 1 %}role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} of {{ banner_count }}"{% endif %}
+        {{ block.shopify_attributes }}
+      >
+        {%- if desktop_image != blank -%}
+          <picture>
+            {%- if mobile_image != blank -%}
+              <source
+                media="(max-width: 767px)"
+                srcset="{{ mobile_image | image_url: width: 480 }} 480w, {{ mobile_image | image_url: width: 800 }} 800w, {{ mobile_image | image_url: width: 1200 }} 1200w"
+                sizes="100vw"
+              >
+            {%- endif -%}
+            <img
+              class="hero-slide__image"
+              src="{{ desktop_image | image_url: width: 2000 }}"
+              srcset="{{ desktop_image | image_url: width: 800 }} 800w, {{ desktop_image | image_url: width: 1200 }} 1200w, {{ desktop_image | image_url: width: 1600 }} 1600w, {{ desktop_image | image_url: width: 2000 }} 2000w, {{ desktop_image | image_url: width: 2800 }} 2800w"
+              sizes="100vw"
+              width="{{ desktop_image.width }}"
+              height="{{ desktop_image.height }}"
+              alt="{{ desktop_image.alt | escape }}"
+              style="object-position: {{ desktop_image.presentation.focal_point | default: '50% 50%' }};"
+              {% if forloop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+            >
+          </picture>
+        {%- else -%}
+          <div class="hero-bg hero-bg--placeholder"></div>
+        {%- endif -%}
+
+        <div class="hero-overlay"></div>
+
+        <div class="hero-slide__content hero-slide__content--{{ section.settings.content_position | default: 'center' }} container">
+          <div class="hero-text-block hero-text-block--{{ banner.text_align | default: 'left' }}">
+            {%- if banner.heading != blank -%}
+              {%- if h1_available -%}
+                <h1 class="hero-heading">{{ banner.heading | escape }}</h1>
+                {%- assign h1_available = false -%}
+              {%- else -%}
+                <h2 class="hero-heading">{{ banner.heading | escape }}</h2>
+              {%- endif -%}
+            {%- endif -%}
+            {%- if banner.subheading != blank -%}
+              <p class="hero-subheading">{{ banner.subheading | escape | newline_to_br }}</p>
+            {%- endif -%}
+            {%- if banner.cta_1_text != blank or banner.cta_2_text != blank -%}
+              <div class="hero-ctas hero-ctas--{{ section.settings.btn_position | default: 'inherit' }}">
+                {%- if banner.cta_1_text != blank -%}
+                  <a {% if banner.cta_1_url != blank %}href="{{ banner.cta_1_url }}"{% else %}role="link" aria-disabled="true"{% endif %} class="btn btn--primary">{{ banner.cta_1_text | escape }}</a>
+                {%- endif -%}
+                {%- if banner.cta_2_text != blank -%}
+                  <a {% if banner.cta_2_url != blank %}href="{{ banner.cta_2_url }}"{% else %}role="link" aria-disabled="true"{% endif %} class="btn btn--outline">{{ banner.cta_2_text | escape }}</a>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+
+        {%- if banner_link != blank -%}
+          <a class="hero-slide__link" href="{{ banner_link }}" aria-label="{{ banner.heading | default: desktop_image.alt | default: shop.name | escape }}"></a>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  </div>
+
+  {%- if banner_count > 1 and section.settings.show_arrows -%}
+    <button type="button" class="hero-carousel__arrow hero-carousel__arrow--prev" data-direction="prev" aria-label="Previous banner">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button type="button" class="hero-carousel__arrow hero-carousel__arrow--next" data-direction="next" aria-label="Next banner">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  {%- endif -%}
+
+  {%- if banner_count > 1 and section.settings.show_dots -%}
+    <div class="hero-carousel__dots">
+      {%- for block in section.blocks -%}
+        <button type="button" class="hero-carousel__dot{% if forloop.first %} is-active{% endif %}" aria-label="Go to banner {{ forloop.index }}"{% if forloop.first %} aria-current="true"{% endif %}></button>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</section>
+{%- else -%}
+<section class="hero-section hero-section--{{ section.settings.height | default: 'large' }}" id="hero-section" data-hero style="--hero-overlay: {{ section.settings.overlay_opacity | default: 40 }}%; {{ hero_ratio_vars }}">
   {% if section.settings.image != blank %}
     {%- comment -%}
       --hero-bg-image feeds the desktop "fixed background" hero effect
@@ -79,6 +228,9 @@
     <span>{{ section.settings.scroll_label | default: "Scroll" }}</span>
   </div>{% endif %}
 </section>
+{%- endif -%}
+
+<script src="{{ 'hero-carousel.js' | asset_url }}" defer></script>
 
 {% schema %}
 {
@@ -95,8 +247,10 @@
         { "value": "small",   "label": "Small  (400px)"  },
         { "value": "medium",  "label": "Medium (550px)"  },
         { "value": "large",   "label": "Large  (700px)"  },
-        { "value": "full",    "label": "Full viewport"   }
-      ], "default": "large" },
+        { "value": "full",    "label": "Full viewport"   },
+        { "value": "adapt",   "label": "Adapt to image"  }
+      ], "default": "adapt",
+      "info": "Adapt to image follows the proportions of the first banner's image. No height goes beyond the visible screen." },
     { "type": "range",        "id": "overlay_opacity", "label": "Image Overlay Darkness",
       "min": 0, "max": 80, "step": 5, "unit": "%", "default": 40,
       "info": "Higher = darker overlay so text stands out more." },
@@ -142,7 +296,41 @@
     { "type": "url",          "id": "cta_2_url",  "label": "Secondary Button URL" },
     { "type": "header",       "content": "Scroll Indicator" },
     { "type": "checkbox",     "id": "show_scroll", "label": "Show Scroll Indicator", "default": true },
-    { "type": "text",         "id": "scroll_label","label": "Scroll Text",           "default": "Scroll" }
+    { "type": "text",         "id": "scroll_label","label": "Scroll Text",           "default": "Scroll" },
+    { "type": "header",       "content": "Banner Carousel" },
+    { "type": "paragraph",    "content": "Add Banner blocks to show a carousel. While any banner exists, the image, heading, text and buttons set above are not shown. Height, overlay, button alignment and vertical position apply to every banner." },
+    { "type": "checkbox",     "id": "autoplay",       "label": "Auto scroll", "default": true },
+    { "type": "range",        "id": "autoplay_speed", "label": "Seconds per banner",
+      "min": 3, "max": 12, "step": 1, "unit": "s", "default": 5 },
+    { "type": "checkbox",     "id": "show_dots",      "label": "Show dots",   "default": true },
+    { "type": "checkbox",     "id": "show_arrows",    "label": "Show arrows", "default": true }
+  ],
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "banner",
+      "name": "Banner",
+      "settings": [
+        { "type": "image_picker", "id": "image",        "label": "Desktop image",
+          "info": "Recommended: 2000×900px." },
+        { "type": "image_picker", "id": "image_mobile", "label": "Mobile image",
+          "info": "Optional. Recommended: 800×1000px. The desktop image is used if this is empty." },
+        { "type": "text",         "id": "heading",      "label": "Heading", "default": "New Collection" },
+        { "type": "textarea",     "id": "subheading",   "label": "Sub-text" },
+        { "type": "select",       "id": "text_align",   "label": "Text alignment",
+          "options": [
+            { "value": "left",   "label": "Left"   },
+            { "value": "center", "label": "Centre" },
+            { "value": "right",  "label": "Right"  }
+          ], "default": "left" },
+        { "type": "header",       "content": "Buttons" },
+        { "type": "paragraph",    "content": "A button shows only when it has text. Set a link with no button text to make the whole banner clickable." },
+        { "type": "text",         "id": "cta_1_text",   "label": "Button 1 text", "default": "Shop Now" },
+        { "type": "url",          "id": "cta_1_url",    "label": "Button 1 link" },
+        { "type": "text",         "id": "cta_2_text",   "label": "Button 2 text" },
+        { "type": "url",          "id": "cta_2_url",    "label": "Button 2 link" }
+      ]
+    }
   ],
   "presets": [{ "name": "Hero Banner" }]
 }
