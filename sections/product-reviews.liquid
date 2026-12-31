@@ -1,0 +1,76 @@
+{% comment %}
+  ============================================================
+  SECTION: PRODUCT REVIEWS
+  ============================================================
+  The custom review UI has been replaced by the Judge.me review
+  widget. The section wrapper, its schema and app-block support
+  are retained so it stays an editable OS 2.0 section (movable /
+  removable, and able to host app blocks).
+  EDIT: Theme Editor → Product pages → Product Reviews
+  ============================================================
+{% endcomment %}
+<section class="reviews-section section-spacing" id="reviews-section">
+  <div class="container">
+
+    <!-- Start of Judge.me code -->{% assign has_legacy = false %}{% if product.metafields.judgeme.widget.size > 20 %}{% assign has_legacy = true %}{% endif %}<div style='clear:both'></div><div id='judgeme_product_reviews' class='jdgm-widget jdgm-review-widget' data-product-title='{{ product.title | escape }}' data-id='{{ product.id }}' data-product-id='{{ product.id }}' data-widget='review' data-auto-install='false' data-shop-reviews-count='{{ shop.metafields.judgeme.shop_reviews_count | default: 0 | escape }}' data-entry-point='review_widget.js' data-entry-key='review-widget/main.js'>{% if has_legacy %}<div class='jdgm-legacy-widget-content' style='display: none;'>{{ product.metafields.judgeme.widget }}</div>{% endif %}</div>{% if product.metafields.judgeme.review_widget_data %}<script>jdgm.data ||= {}; jdgm.data.reviewWidget ||= {}; jdgm.data.reviewWidget[{{ product.id }}] = {{ product.metafields.judgeme.review_widget_data }}</script>{% endif %}<!-- End of Judge.me code -->
+
+    {% comment %} App-block slot (e.g. an alternative review app). Empty and inert until an app block is added in the Theme Editor. {% endcomment %}
+    {% for block in section.blocks %}
+      {% if block.type == '@app' %}{% render block %}{% endif %}
+    {% endfor %}
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product Reviews",
+  "max_blocks": 50,
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "text",         "id": "author",        "label": "Author Name",      "default": "Happy Parent" },
+        { "type": "range",        "id": "rating",        "label": "Star Rating",  "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "text",         "id": "title",         "label": "Review Title",     "default": "Absolutely gorgeous quality" },
+        { "type": "textarea",     "id": "body",          "label": "Review Body",      "default": "The fabric is unbelievably soft and the fit is perfect. My little one wears this constantly." },
+        { "type": "image_picker", "id": "avatar",        "label": "Author Avatar" },
+        { "type": "image_picker", "id": "photo",         "label": "Review Photo 1" },
+        { "type": "image_picker", "id": "photo_2",       "label": "Review Photo 2" },
+        { "type": "image_picker", "id": "photo_3",       "label": "Review Photo 3" },
+        { "type": "text",         "id": "date",          "label": "Date",             "default": "2 weeks ago" },
+        { "type": "checkbox",     "id": "verified",      "label": "Verified Purchase","default": true },
+        { "type": "number",       "id": "helpful_count", "label": "Helpful Count",    "default": 0 }
+      ]
+    },
+    { "type": "@app" }
+  ],
+  "settings": [
+    { "type": "header",   "content": "Section Heading" },
+    { "type": "text",     "id": "eyebrow",        "label": "Eyebrow",               "default": "Customer Reviews" },
+    { "type": "text",     "id": "heading",        "label": "Heading",               "default": "What Parents Are Saying" },
+    { "type": "header",   "content": "Labels & Buttons" },
+    { "type": "text",     "id": "write_heading",  "label": "Write Review Heading",  "default": "Share Your Experience" },
+    { "type": "text",     "id": "submit_btn",     "label": "Submit Button",          "default": "Submit Review" },
+    { "type": "text",     "id": "cancel_btn",     "label": "Cancel Button",          "default": "Cancel" },
+    { "type": "text",     "id": "load_more_btn",  "label": "Load More Button",       "default": "Load More Reviews" },
+    { "type": "text",     "id": "empty_text",     "label": "No Reviews Message",     "default": "No reviews yet. Be the first to share your experience!" },
+    { "type": "text",     "id": "photo_label",    "label": "Photo Upload Label",     "default": "Add a Photo (optional)" },
+    { "type": "text",     "id": "verified_label", "label": "Verified Badge Label",   "default": "Verified Purchase" },
+    { "type": "header",   "content": "Display" },
+    { "type": "range",    "id": "reviews_per_page","label": "Reviews per page",
+      "min": 3, "max": 20, "step": 1, "default": 6 },
+    { "type": "checkbox", "id": "show_photos",    "label": "Show Review Photos",     "default": true },
+    { "type": "checkbox", "id": "show_helpful",   "label": "Show Helpful Votes",     "default": true }
+  ],
+  "presets": [{
+    "name": "Product Reviews",
+    "blocks": [
+      { "type": "review" },
+      { "type": "review" },
+      { "type": "review" }
+    ]
+  }]
+}
+{% endschema %}
