@@ -372,13 +372,23 @@
         {%- assign logo_w   = section.settings.logo_width         | default: 0  -%}
         {%- assign logo_hm  = section.settings.logo_height_mobile | default: 36 -%}
         {%- assign logo_wm  = section.settings.logo_width_mobile  | default: 0  -%}
+        {%- comment -%}
+          The logo also fills the header's top and bottom padding (end of theme.css),
+          so on desktop it shows 40px taller than logo_height. logo_w_full scales the
+          max width by the same amount. The header height itself does not change.
+        {%- endcomment -%}
+        {%- assign logo_h_full = logo_h | plus: 40 -%}
+        {%- assign logo_w_full = logo_w | times: logo_h_full | divided_by: logo_h -%}
         {% if section.settings.logo != blank %}
           <img src="{{ section.settings.logo | img_url: '600x' }}"
                srcset="{{ section.settings.logo | img_url: '300x' }} 300w,
-                       {{ section.settings.logo | img_url: '600x' }} 600w"
+                       {{ section.settings.logo | img_url: '600x' }} 600w,
+                       {{ section.settings.logo | img_url: '1200x' }} 1200w"
                alt="{{ shop.name }}" class="logo-img"
                style="height:{{ logo_h }}px;
                       {% if logo_w > 0 %}max-width:{{ logo_w }}px;{% else %}width:auto;{% endif %}
+                      --logo-h:{{ logo_h }}px;
+                      {% if logo_w > 0 %}--logo-w:{{ logo_w_full }}px;{% endif %}
                       --logo-h-mobile:{{ logo_hm }}px;
                       {% if logo_wm > 0 %}--logo-w-mobile:{{ logo_wm }}px;{% endif %}"
                loading="eager" fetchpriority="high">
@@ -387,6 +397,8 @@
                alt="{{ shop.name }}" class="logo-img"
                style="height:{{ logo_h }}px;
                       {% if logo_w > 0 %}max-width:{{ logo_w }}px;{% else %}width:auto;{% endif %}
+                      --logo-h:{{ logo_h }}px;
+                      {% if logo_w > 0 %}--logo-w:{{ logo_w_full }}px;{% endif %}
                       --logo-h-mobile:{{ logo_hm }}px;"
                loading="eager">
         {% else %}

@@ -9329,3 +9329,62 @@ body.has-transparent-header .hero-slide .hero-slide__content { padding-top: calc
   .hero-carousel__arrow--prev { left: 8px; }
   .hero-carousel__arrow--next { right: 8px; }
 }
+
+/* ============================================================
+   HEADER LOGO: FILL THE HEADER HEIGHT
+   ============================================================
+   The logo ignores the top and bottom padding of .header-inner; the
+   nav and icons keep it. Negative margins cancel the extra height, so
+   the header stays exactly as tall as before. The margins must match
+   the vertical padding of .header-inner: 20px above 1024px, 12px on
+   phones, 16px at 768px. From 769 to 1024px that padding is already 0 (.container
+   overrides it), so the logo fills the header without any change.
+   --logo-h and --logo-w are set inline in sections/header.liquid.
+   Overrides the inline logo height and the fixed 26px phone height.
+
+   The logo is centred on the screen, not between its neighbours. Above
+   768px the nav and icons share the space equally, which already does
+   that. Below, three equal-sided grid columns do it. On phones, three
+   icons on the right leave no room for a centred logo, so the search
+   icon sits beside the menu button instead.
+   ============================================================ */
+header .header-logo .logo-img { object-fit: contain; }
+@media (min-width: 1025px) {
+  header .header-logo .logo-img {
+    height: calc(var(--logo-h, 48px) + 40px) !important;
+    max-width: min(var(--logo-w, 480px), 36vw) !important;
+    margin-top: -20px;
+    margin-bottom: -20px;
+  }
+}
+/* Exactly 768px (iPad portrait): the older 768px rule pads by 16px */
+@media (min-width: 768px) and (max-width: 768px) {
+  .site-header .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  header .header-logo .logo-img {
+    height: calc(var(--logo-h, 48px) + 32px) !important;
+    margin-top: -16px;
+    margin-bottom: -16px;
+  }
+}
+@media (max-width: 767px) {
+  .site-header .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 8px;
+  }
+  /* 16px padding + 36px menu button + 14px gap */
+  .site-header .header-actions .search-toggle {
+    position: absolute;
+    top: 50%;
+    left: 66px;
+    transform: translateY(-50%);
+  }
+  /* Room left between two icons on each side: 2 x (16 + 36 + 14 + 36 + 8) */
+  /* 36px icon row + 12px padding above and below = 60px */
+  header .header-logo .logo-img {
+    height: 60px !important;
+    max-width: calc(100vw - 220px) !important;
+    margin-top: -12px;
+    margin-bottom: -12px;
+  }
+}

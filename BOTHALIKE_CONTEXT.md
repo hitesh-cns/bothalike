@@ -68,7 +68,7 @@ How to follow them in practice:
 
 | File | Lines | Purpose |
 |---|---|---|
-| `theme.css` | 9331 | Almost all styling |
+| `theme.css` | 9390 | Almost all styling |
 | `typography.css` | 364 | Type tokens and final font rules; loads after `theme.css` |
 | `theme.js` | 1402 | Cart drawer, discounts, carousels, header, mobile drawer, collection cards, size sheet |
 | `product-page.js` | 889 | Gallery, variants, add to cart, pair-with, similar products, lightbox |
@@ -130,7 +130,7 @@ What each section file controls, and the line where each part starts. Saved sett
 | `discount-popup` | Popup shown when a bundle tier is reached; opened by `theme.js` | All markup before the schema | 26 |
 | `featured-collections` | Home collection cards | Editor placeholder 66 | 78 |
 | `footer` | Trust strip, brand and newsletter, link columns, contact, bottom bar | Trust 12, brand 65, Shop 120, Help 139, Company 167, Account 178, contact 195, bottom bar 226 | 245 |
-| `header` | Mobile drawer, desktop nav, mega menus, logo, icons, search | Mobile drawer 13, Girls 169, Boys 215, Family 261, menu links 307, logo 361, icons 398, search 435 | 449 |
+| `header` | Mobile drawer, desktop nav, mega menus, logo, icons, search | Mobile drawer 13, Girls 169, Boys 215, Family 261, menu links 307, logo 361, icons 410, search 447 | 461 |
 | `hero-banner` | Home hero, single or carousel | Height and image ratio logic 21–45, carousel 47–157, single banner 159–230 | 235 |
 | `image-gallery` | Optional image grid | All markup before the schema | 47 |
 | `image-with-text` | Optional image beside text | Image 29, text 51 | 91 |
@@ -384,7 +384,7 @@ Classes are BEM-like: `.block__element--modifier`. State classes: `.is-open`, `.
 | `--hero-overlay`, `--hero-bg-image`, `--hero-ratio`, `--hero-ratio-mobile` | hero-banner |
 | `--hero-room` | `theme.css`: visible height available to the hero |
 | `--cb-min-height`, `--cb-overlay` | collection-banner |
-| `--logo-h-mobile`, `--logo-w-mobile` | header |
+| `--logo-h`, `--logo-w`, `--logo-h-mobile`, `--logo-w-mobile` | header |
 | `--scroll-gap`, `--scroll-aspect`, `--grid-first-ratio`, `--grid-sec-ratio`, `--mobile-gallery-aspect` | product-hero |
 | `--iwt-img-w`, `--iwt-txt-w`, `--badge-size` | image-with-text; trust badges |
 
@@ -422,6 +422,7 @@ Classes are BEM-like: `.block__element--modifier`. State classes: `.is-open`, `.
 | 8950–9050 | Sticky add-to-cart bar (≤1024px, ID selectors with `!important`) |
 | 9052–9168 | Cart drawer: mobile layout and refinements |
 | 9170–9331 | Hero carousel, Adapt to image, screen-height caps |
+| 9333–9390 | Header logo fills the header height |
 
 Everything from about line 7408 onward was written append-only and is the pattern to follow.
 
@@ -457,7 +458,7 @@ The base is desktop-first. Existing media queries:
 ### 5.5 Cascade traps
 
 - **`.collection-grid[data-columns="N"]`** (3473–3475) beats plain `.collection-grid` rules, so mobile overrides need `!important`. Also, `"3"` renders **4** columns and `"4"` renders **5**.
-- **Mobile header logo** is fixed at 26px by `header .header-logo .logo-img` with `!important` (7658), overriding the "Mobile Logo Height" setting.
+- **Header logo** ignores the header padding and fills the full header height (`theme.css` 9333–9390, `!important`). Above 1024px it shows 40px taller than the "Logo Height" setting. On phones it is fixed at 60px, overriding "Mobile Logo Height". If `.header-inner` padding changes, change the negative margins to match. The logo is centred on the screen at every width; on phones the search icon is moved beside the menu button by CSS to make room.
 - **`#qty-atc-row`** (8950–9050) uses IDs plus `!important` on nearly every property. Overrides need the same.
 - **Hero heights** use `!important` in the base (5774–5777) and again on phones (7798–7800). The caps at the end of the file limit all of them to the visible screen.
 - **`.footer-nav-cols` and `.footer-body`** use `!important` in several places (5357, 5692–5705).
@@ -620,7 +621,7 @@ Found by reading the code. Confirm on the store before fixing. Items marked **(l
 | collection-products | `show_filters`, `show_product_count` |
 | discount-carousel | `tier1_title` to `tier4_title`, `tier1_pct` to `tier4_pct` |
 | footer | `nav_group` blocks (`heading`, `menu`) |
-| header | `logo_height_mobile` at ≤767px (CSS forces 26px) |
+| header | `logo_height_mobile` at ≤767px (CSS forces 60px) |
 | hero-banner | `heading_size` |
 | page-returns | `card2_val`, `card3_val`, `card4_val` |
 | product-hero | `write_review_text`, `share_tiktok`, `share_instagram` (no button is output) |
@@ -1624,3 +1625,7 @@ Block `card` (4 saved):
 ### Context file update (31 Dec 2026)
 
 - Added the reading guide and the section code map, and created `CLAUDE.md`. No theme files changed.
+
+### Larger header logo (31 Dec 2026)
+
+- The logo fills the header's top and bottom padding. The header height is unchanged. The logo is centred on the screen, and on phones the search icon sits beside the menu button. `header.liquid` now outputs `--logo-h`, `--logo-w` and a 1200px image size.
