@@ -1,10 +1,19 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
       "type": "hero-banner",
       "settings": {
-        "image": "shopify://shop_images/95F04412-5B1B-4B0C-85CF-6533DA75EFC6.png",
-        "height": "large",
+        "image": "shopify://shop_images/hero_banner.png",
+        "height": "full",
         "overlay_opacity": 40,
         "text_align": "center",
         "btn_position": "inherit",
@@ -18,7 +27,11 @@
         "cta_2_text": "",
         "cta_2_url": "",
         "show_scroll": false,
-        "scroll_label": "Scroll"
+        "scroll_label": "Scroll",
+        "autoplay": true,
+        "autoplay_speed": 5,
+        "show_dots": true,
+        "show_arrows": true
       }
     },
     "featured_collections": {
@@ -115,49 +128,6 @@
         "view_all_text": "View all"
       }
     },
-    "testimonials": {
-      "type": "testimonials",
-      "blocks": {
-        "t1": {
-          "type": "testimonial",
-          "settings": {
-            "quote": "Absolutely beautiful quality. The fabrics are so soft \u2014 my baby looks like royalty.",
-            "name": "Sophie M.",
-            "subtitle": "Mama of 2, Mumbai",
-            "rating": 5
-          }
-        },
-        "t2": {
-          "type": "testimonial",
-          "settings": {
-            "quote": "We've tried many baby brands and nothing comes close. Every piece has held up perfectly.",
-            "name": "Priya K.",
-            "subtitle": "Mother of twins, Delhi",
-            "rating": 5
-          }
-        },
-        "t3": {
-          "type": "testimonial",
-          "settings": {
-            "quote": "The packaging alone made me feel special. But the clothes \u2014 incredible. Worth every rupee.",
-            "name": "Ananya R.",
-            "subtitle": "New Mum, Bangalore",
-            "rating": 5
-          }
-        }
-      },
-      "block_order": [
-        "t1",
-        "t2",
-        "t3"
-      ],
-      "settings": {
-        "eyebrow": "Testimonials",
-        "heading": "Words from Our Little Family",
-        "subheading": "",
-        "bg_color": ""
-      }
-    },
     "trust_cards": {
       "type": "trust-cards",
       "blocks": {
@@ -201,6 +171,49 @@
         "tc4"
       ],
       "settings": {}
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "t1": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "Absolutely beautiful quality. The fabrics are so soft — my baby looks like royalty.",
+            "name": "Sophie M.",
+            "subtitle": "Mama of 2, Mumbai",
+            "rating": 5
+          }
+        },
+        "t2": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "We've tried many baby brands and nothing comes close. Every piece has held up perfectly.",
+            "name": "Priya K.",
+            "subtitle": "Mother of twins, Delhi",
+            "rating": 5
+          }
+        },
+        "t3": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "The packaging alone made me feel special. But the clothes — incredible. Worth every rupee.",
+            "name": "Ananya R.",
+            "subtitle": "New Mum, Bangalore",
+            "rating": 5
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "settings": {
+        "eyebrow": "Testimonials",
+        "heading": "Words from Our Little Family",
+        "subheading": "",
+        "bg_color": ""
+      }
     },
     "subscribe_cta": {
       "type": "subscribe-cta",
